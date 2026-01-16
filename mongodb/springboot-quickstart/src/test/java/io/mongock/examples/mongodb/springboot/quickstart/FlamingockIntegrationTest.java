@@ -48,7 +48,7 @@ class FlamingockIntegrationTest {
     void afterEach() {
         mongoDatabase.getCollection(CLIENTS_COLLECTION_NAME).drop();
         // Clean up Flamingock audit collections
-        mongoDatabase.getCollection("flamingockAuditLog").drop();
+//        mongoDatabase.getCollection("flamingockAuditLog").drop();
         mongoDatabase.getCollection("flamingockLock").drop();
     }
 
@@ -58,8 +58,12 @@ class FlamingockIntegrationTest {
                 .givenBuilderFromContext()
                 .whenRun()
                 .thenExpectAuditFinalStateSequence(
+                        APPLIED("system-change-00001_before"),
+                        APPLIED("system-change-00001"),
+                        APPLIED("client-initializer_before"),
                         APPLIED("client-initializer"),
-                        APPLIED("client-updater")
+                        APPLIED("client-updater"),
+                        APPLIED("migration-mongock-to-flamingock-community")
                 )
                 .verify();
 

@@ -1,7 +1,7 @@
 {
   "pipeline" : {
     "systemStage" : {
-      "name" : "SystemStage",
+      "name" : "flamingock-system-stage",
       "type" : "SYSTEM",
       "description" : "Dedicated stage for system-level changes",
       "tasks" : [ {
@@ -26,14 +26,14 @@
         },
         "applyPreviewMethod" : {
           "name" : "importHistory",
-          "parameterTypes" : [ "java.lang.String", "io.flamingock.internal.core.targets.TargetSystemManager", "io.flamingock.internal.common.core.audit.AuditWriter", "io.flamingock.internal.common.core.pipeline.PipelineDescriptor" ]
+          "parameterTypes" : [ "java.lang.String", "io.flamingock.internal.core.external.targets.TargetSystemManager", "io.flamingock.internal.common.core.audit.AuditWriter", "io.flamingock.internal.common.core.pipeline.PipelineDescriptor" ]
         },
         "standard" : false,
         "sortable" : true
       } ]
     },
     "stages" : [ {
-      "name" : "legacy-stage",
+      "name" : "flamingock-legacy-stage",
       "type" : "LEGACY",
       "description" : "Flamingock legacy stage",
       "tasks" : [ {
@@ -125,41 +125,6 @@
           "parameterTypes" : [ "io.mongock.examples.mongodb.springboot.quickstart.client.ClientRepository" ]
         },
         "standard" : false,
-        "sortable" : true
-      } ]
-    }, {
-      "name" : "changes",
-      "type" : "DEFAULT",
-      "sourcesPackage" : "io.mongock.examples.mongodb.springboot.quickstart.changes",
-      "tasks" : [ {
-        "type" : "codePreviewChange",
-        "id" : "initial-flamingock-placeholder",
-        "order" : "0001",
-        "author" : "flamingock",
-        "source" : "io.mongock.examples.mongodb.springboot.quickstart.changes._0001__InitialFlamingockChange",
-        "runAlways" : false,
-        "transactional" : true,
-        "system" : false,
-        "targetSystem" : {
-          "id" : "mongodb"
-        },
-        "recovery" : {
-          "strategy" : "MANUAL_INTERVENTION",
-          "alwaysRetry" : false
-        },
-        "legacy" : false,
-        "previewConstructor" : {
-          "parameterTypes" : [ ]
-        },
-        "applyPreviewMethod" : {
-          "name" : "apply",
-          "parameterTypes" : [ ]
-        },
-        "rollbackPreviewMethod" : {
-          "name" : "rollback",
-          "parameterTypes" : [ ]
-        },
-        "standard" : true,
         "sortable" : true
       } ]
     } ]

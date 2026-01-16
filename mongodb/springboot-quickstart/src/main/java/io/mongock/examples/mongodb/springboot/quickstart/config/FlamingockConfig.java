@@ -11,9 +11,9 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 
 @Configuration
 @EnableFlamingock(
-    stages = {
-        @Stage(location = "io.mongock.examples.mongodb.springboot.quickstart.changes")
-    }
+//    stages = {
+//        @Stage(location = "io.mongock.examples.mongodb.springboot.quickstart.changes")
+//    }
 )
 @MongockSupport(targetSystem = "mongodb")
 public class FlamingockConfig {
