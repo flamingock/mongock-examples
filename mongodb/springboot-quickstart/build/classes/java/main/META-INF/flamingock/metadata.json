@@ -28,8 +28,8 @@
           "name" : "importHistory",
           "parameterTypes" : [ "java.lang.String", "io.flamingock.internal.core.external.targets.TargetSystemManager", "io.flamingock.internal.common.core.audit.AuditWriter", "io.flamingock.internal.common.core.pipeline.PipelineDescriptor" ]
         },
-        "standard" : false,
-        "sortable" : true
+        "sortable" : true,
+        "standard" : false
       } ]
     },
     "stages" : [ {
@@ -64,8 +64,8 @@
           "name" : "rollbackExecution",
           "parameterTypes" : [ "org.springframework.data.mongodb.core.MongoTemplate" ]
         },
-        "standard" : false,
-        "sortable" : true
+        "sortable" : true,
+        "standard" : false
       }, {
         "type" : "codePreviewChange",
         "id" : "client-initializer_before",
@@ -94,8 +94,8 @@
           "name" : "rollbackBeforeExecution",
           "parameterTypes" : [ "org.springframework.data.mongodb.core.MongoTemplate" ]
         },
-        "standard" : false,
-        "sortable" : true
+        "sortable" : true,
+        "standard" : false
       }, {
         "type" : "codePreviewChange",
         "id" : "client-initializer",
@@ -124,8 +124,8 @@
           "name" : "rollbackExecution",
           "parameterTypes" : [ "io.mongock.examples.mongodb.springboot.quickstart.client.ClientRepository" ]
         },
-        "standard" : false,
-        "sortable" : true
+        "sortable" : true,
+        "standard" : false
       } ]
     } ]
   },
