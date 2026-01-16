@@ -1,9 +1,8 @@
-mongock:
-  migration-scan-package:
-    - io.mongock.examples.mongodb.springboot.quickstart.migration
-  transactional: true
+flamingock:
+  lockAcquiredForMillis: 60000
+  runnerType: ApplicationRunner
 
-
-
-
-
+spring:
+  data:
+    mongodb:
+      database: test

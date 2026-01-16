@@ -1,0 +1,168 @@
+{
+  "pipeline" : {
+    "systemStage" : {
+      "name" : "SystemStage",
+      "type" : "SYSTEM",
+      "description" : "Dedicated stage for system-level changes",
+      "tasks" : [ {
+        "type" : "codePreviewChange",
+        "id" : "migration-mongock-to-flamingock-community",
+        "order" : "00100",
+        "author" : "flamingock-team",
+        "source" : "io.flamingock.support.mongock.MongockImportChange",
+        "runAlways" : false,
+        "transactional" : true,
+        "system" : true,
+        "targetSystem" : {
+          "id" : "mongodb"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : false,
+        "previewConstructor" : {
+          "parameterTypes" : [ ]
+        },
+        "applyPreviewMethod" : {
+          "name" : "importHistory",
+          "parameterTypes" : [ "java.lang.String", "io.flamingock.internal.core.targets.TargetSystemManager", "io.flamingock.internal.common.core.audit.AuditWriter", "io.flamingock.internal.common.core.pipeline.PipelineDescriptor" ]
+        },
+        "standard" : false,
+        "sortable" : true
+      } ]
+    },
+    "stages" : [ {
+      "name" : "legacy-stage",
+      "type" : "LEGACY",
+      "description" : "Flamingock legacy stage",
+      "tasks" : [ {
+        "type" : "codePreviewChange",
+        "id" : "client-updater",
+        "order" : "2",
+        "author" : "mongock",
+        "source" : "io.mongock.examples.mongodb.springboot.quickstart.migration.ClientUpdaterChangeUnit",
+        "runAlways" : false,
+        "transactional" : true,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "mongodb"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : true,
+        "previewConstructor" : {
+          "parameterTypes" : [ ]
+        },
+        "applyPreviewMethod" : {
+          "name" : "execution",
+          "parameterTypes" : [ "org.springframework.data.mongodb.core.MongoTemplate" ]
+        },
+        "rollbackPreviewMethod" : {
+          "name" : "rollbackExecution",
+          "parameterTypes" : [ "org.springframework.data.mongodb.core.MongoTemplate" ]
+        },
+        "standard" : false,
+        "sortable" : true
+      }, {
+        "type" : "codePreviewChange",
+        "id" : "client-initializer_before",
+        "order" : "1#0",
+        "author" : "mongock",
+        "source" : "io.mongock.examples.mongodb.springboot.quickstart.migration.ClientInitializerChangeUnit",
+        "runAlways" : false,
+        "transactional" : false,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "mongodb"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : true,
+        "previewConstructor" : {
+          "parameterTypes" : [ ]
+        },
+        "applyPreviewMethod" : {
+          "name" : "beforeExecution",
+          "parameterTypes" : [ "org.springframework.data.mongodb.core.MongoTemplate" ]
+        },
+        "rollbackPreviewMethod" : {
+          "name" : "rollbackBeforeExecution",
+          "parameterTypes" : [ "org.springframework.data.mongodb.core.MongoTemplate" ]
+        },
+        "standard" : false,
+        "sortable" : true
+      }, {
+        "type" : "codePreviewChange",
+        "id" : "client-initializer",
+        "order" : "1#1",
+        "author" : "mongock",
+        "source" : "io.mongock.examples.mongodb.springboot.quickstart.migration.ClientInitializerChangeUnit",
+        "runAlways" : false,
+        "transactional" : true,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "mongodb"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : true,
+        "previewConstructor" : {
+          "parameterTypes" : [ ]
+        },
+        "applyPreviewMethod" : {
+          "name" : "execution",
+          "parameterTypes" : [ "io.mongock.examples.mongodb.springboot.quickstart.client.ClientRepository" ]
+        },
+        "rollbackPreviewMethod" : {
+          "name" : "rollbackExecution",
+          "parameterTypes" : [ "io.mongock.examples.mongodb.springboot.quickstart.client.ClientRepository" ]
+        },
+        "standard" : false,
+        "sortable" : true
+      } ]
+    }, {
+      "name" : "changes",
+      "type" : "DEFAULT",
+      "sourcesPackage" : "io.mongock.examples.mongodb.springboot.quickstart.changes",
+      "tasks" : [ {
+        "type" : "codePreviewChange",
+        "id" : "initial-flamingock-placeholder",
+        "order" : "0001",
+        "author" : "flamingock",
+        "source" : "io.mongock.examples.mongodb.springboot.quickstart.changes._0001__InitialFlamingockChange",
+        "runAlways" : false,
+        "transactional" : true,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "mongodb"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : false,
+        "previewConstructor" : {
+          "parameterTypes" : [ ]
+        },
+        "applyPreviewMethod" : {
+          "name" : "apply",
+          "parameterTypes" : [ ]
+        },
+        "rollbackPreviewMethod" : {
+          "name" : "rollback",
+          "parameterTypes" : [ ]
+        },
+        "standard" : true,
+        "sortable" : true
+      } ]
+    } ]
+  },
+  "pipelineFile" : ""
+}

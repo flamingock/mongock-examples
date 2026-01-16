@@ -1,0 +1,8 @@
+flamingock:
+  lockAcquiredForMillis: 60000
+  runnerType: ApplicationRunner
+
+spring:
+  data:
+    mongodb:
+      database: test
