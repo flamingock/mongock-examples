@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git checkout:*)",
+      "Bash(git clean:*)",
+      "Bash(/opt/homebrew/bin/gradle wrapper --gradle-version 8.5)",
+      "Bash(~/.sdkman/candidates/gradle/current/bin/gradle wrapper:*)"
+    ]
+  }
+}
