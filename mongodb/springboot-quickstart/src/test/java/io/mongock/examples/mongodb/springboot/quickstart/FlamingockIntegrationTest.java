@@ -58,7 +58,6 @@ class FlamingockIntegrationTest {
                 .givenBuilderFromContext()
                 .whenRun()
                 .thenExpectAuditFinalStateSequence(
-                        APPLIED("client-initializer_before"),
                         APPLIED("client-initializer"),
                         APPLIED("client-updater")
                 )

@@ -2,7 +2,7 @@ plugins {
     java
     id("org.springframework.boot") version "2.7.18"
     id("io.spring.dependency-management") version "1.0.15.RELEASE"
-    id("io.flamingock") version "1.0.0-beta.9"
+    id("io.flamingock") version "1.0.0-cloud.beta.1"
 }
 
 group = "io.flamingock.examples"

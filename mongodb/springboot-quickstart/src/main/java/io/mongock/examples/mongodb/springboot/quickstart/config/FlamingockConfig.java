@@ -4,12 +4,12 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.flamingock.api.annotations.EnableFlamingock;
 import io.flamingock.api.annotations.Stage;
-import io.flamingock.externalsystem.mongodb.api.MongoDBExternalSystem;
 import io.flamingock.externalsystem.sql.api.SqlExternalSystem;
+import io.flamingock.springboot.annotations.FlamingockCliExcluded;
+import io.flamingock.springboot.annotations.FlamingockCliOnly;
 import io.flamingock.store.sql.SqlAuditStore;
 import io.flamingock.support.mongock.annotations.MongockSupport;
 import io.flamingock.targetsystem.mongodb.springdata.MongoDBSpringDataTargetSystem;
-import io.flamingock.store.mongodb.sync.MongoDBSyncAuditStore;
 import io.flamingock.targetsystem.sql.SqlTargetSystem;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,21 +19,32 @@ import javax.sql.DataSource;
 
 @Configuration
 @EnableFlamingock(
-//    stages = {
-//        @Stage(location = "io.mongock.examples.mongodb.springboot.quickstart.changes")
-//    }
+    stages = {
+        @Stage(location = "io.mongock.examples.mongodb.springboot.quickstart.changes")
+    }
 )
 @MongockSupport(targetSystem = "mongodb")
 public class FlamingockConfig {
 
+    public static final String SQL_TARGET_SYSTEM = "sql-target-system";
+    public static final String MONGODB_TARGET_SYSTEM = "mongodb";
+
+
+    @Bean
+    @FlamingockCliOnly
+    public String myBean() {
+        System.out.println("\n\n\n\nSOMETHING\n\n\n\n\n");
+        return "should be excluded in CLI";
+    }
+
     @Bean
     public MongoDBSpringDataTargetSystem mongoDBTargetSystem(MongoTemplate mongoTemplate) {
-        return new MongoDBSpringDataTargetSystem("mongodb", mongoTemplate);
+        return new MongoDBSpringDataTargetSystem(MONGODB_TARGET_SYSTEM, mongoTemplate);
     }
 
     @Bean
     public SqlTargetSystem sqlTargetSystem(DataSource dataSource) {
-        return new SqlTargetSystem("sql-target-system", dataSource);
+        return new SqlTargetSystem(SQL_TARGET_SYSTEM, dataSource);
     }
 
     @Bean
