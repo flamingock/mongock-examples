@@ -3,6 +3,12 @@ flamingock:
   runnerType: ApplicationRunner
 
 spring:
-  data:
-    mongodb:
-      database: test
+  datasource:
+    url: jdbc:mysql://localhost:3306/appdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: app
+    password: apppass
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 1
+      connection-timeout: 10000
+      pool-name: sql-pool

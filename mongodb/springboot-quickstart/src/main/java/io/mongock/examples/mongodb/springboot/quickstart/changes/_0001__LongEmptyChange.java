@@ -13,7 +13,6 @@ public class _0001__LongEmptyChange {
 
     @Apply
     public void apply() {
-        if(true) throw new RuntimeException("My failure");
 
 //        try {
 //            Thread.sleep(30_000);

@@ -16,7 +16,7 @@ java {
 flamingock {
     community()
     springboot()
-    mongock()
+//    mongock()
 }
 
 repositories {
@@ -27,14 +27,14 @@ repositories {
 dependencies {
     // Spring Boot
     implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("org.springframework.boot:spring-boot-starter-data-mongodb")
+//    implementation("org.springframework.boot:spring-boot-starter-data-mongodb")
 
-    implementation("com.zaxxer:HikariCP")
+    implementation("org.springframework.boot:spring-boot-starter-jdbc")
     runtimeOnly("com.mysql:mysql-connector-j")
 
     // Testing
     testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation("org.testcontainers:mongodb:1.19.0")
+//    testImplementation("org.testcontainers:mongodb:1.19.0")
     testImplementation("org.testcontainers:testcontainers:1.19.0")
     testImplementation("io.flamingock:flamingock-springboot-test-support")
 }

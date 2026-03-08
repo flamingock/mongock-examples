@@ -1,6 +1,1 @@
-io.flamingock.support.mongock.MongockImportChange
-io.mongock.examples.mongodb.springboot.quickstart.migration.ClientUpdaterChangeUnit
-io.mongock.examples.mongodb.springboot.quickstart.migration.ClientUpdaterChangeUnit
-io.mongock.examples.mongodb.springboot.quickstart.migration.ClientInitializerChangeUnit
-io.mongock.examples.mongodb.springboot.quickstart.migration.ClientInitializerChangeUnit
 io.mongock.examples.mongodb.springboot.quickstart.changes._0001__LongEmptyChange
