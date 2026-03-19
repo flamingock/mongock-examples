@@ -1,0 +1,18 @@
+id: seed-clients-sql
+template: sql-template
+targetSystem:
+  id: "sql-target-system"
+apply: |
+  -- Seed client rows; note semicolons and apostrophes inside string literals
+  INSERT INTO clients (name, email, country) VALUES ('Alice Johnson', 'alice@example.com', 'US');
+  INSERT INTO clients (name, email, country) VALUES ('Bob Smith', 'bob@example.com', 'UK');
+  INSERT INTO clients (name, email, country) VALUES ('Carlos Garcia', 'carlos@example.com', 'ES');
+
+  -- Name with an apostrophe (doubled-quote escaping)
+  INSERT INTO clients (name, email, country) VALUES ('Patrick O''Brien', 'patrick@example.com', 'IE');
+
+  -- Name containing a semicolon inside a string literal (must NOT split here)
+  INSERT INTO clients (name, email, country) VALUES ('Doe; Jane', 'jane@example.com', 'US');
+rollback: |
+  DELETE FROM clients
+  WHERE email IN ('alice@example.com', 'bob@example.com', 'carlos@example.com', 'patrick@example.com', 'jane@example.com');

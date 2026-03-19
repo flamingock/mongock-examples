@@ -1,0 +1,25 @@
+id: create-clients-collection
+template: mongodb-sync-template
+targetSystem:
+  id: "mongodb"
+steps:
+  - apply:
+      type: createCollection
+      collection: clientCollection
+    rollback:
+      type: dropCollection
+      collection: clientCollection
+  - apply:
+      type: createIndex
+      collection: clientCollection
+      parameters:
+        keys:
+          email: 1
+        options:
+          name: "idx_email"
+          unique: true
+    rollback:
+      type: dropIndex
+      collection: clientCollection
+      parameters:
+        indexName: "idx_email"

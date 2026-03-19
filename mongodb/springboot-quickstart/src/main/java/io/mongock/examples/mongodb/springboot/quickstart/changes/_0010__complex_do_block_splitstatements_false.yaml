@@ -1,0 +1,35 @@
+id: complex-do-block-splitstatements-false
+template: sql-template
+targetSystem:
+  id: "sql-target-system"
+configuration:
+  splitStatements: false
+apply: |
+  DO $batch$
+  DECLARE
+      v_count INTEGER;
+      v_msg   TEXT;
+  BEGIN
+      -- Create a table inside a DO block
+      CREATE TABLE IF NOT EXISTS edge_cases (
+          id    SERIAL PRIMARY KEY,
+          label TEXT NOT NULL
+      );
+
+      -- Nested dollar-quote using anonymous tag ($$)
+      v_msg := $$This string contains; semicolons and 'quotes'$$;
+
+      -- Insert rows in a loop with exception handling
+      FOR i IN 1..5 LOOP
+          BEGIN
+              INSERT INTO edge_cases (label)
+              VALUES ('item-' || i::TEXT || E'; special\nchar');
+          EXCEPTION WHEN unique_violation THEN
+              RAISE NOTICE 'Skipping duplicate for item %', i;
+          END;
+      END LOOP;
+
+      SELECT count(*) INTO v_count FROM edge_cases;
+      RAISE NOTICE 'Inserted % rows; message = %', v_count, v_msg;
+  END;
+  $batch$;

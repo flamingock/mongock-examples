@@ -1,9 +1,11 @@
 package io.mongock.examples.mongodb.springboot.quickstart.config;
 
+import com.mongodb.client.MongoClient;
 import io.flamingock.api.annotations.EnableFlamingock;
 import io.flamingock.api.annotations.Stage;
 import io.flamingock.externalsystem.sql.api.SqlExternalSystem;
 import io.flamingock.store.sql.SqlAuditStore;
+import io.flamingock.targetsystem.mongodb.sync.MongoDBSyncTargetSystem;
 import io.flamingock.targetsystem.sql.SqlTargetSystem;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,8 +31,8 @@ public class FlamingockConfig {
         return SqlAuditStore.from(sqlExternalSystem);
     }
 
-//    @Bean
-//    public MongoDBSyncAuditStore auditStore(MongoDBExternalSystem mongoDBExternalSystem) {
-//        return MongoDBSyncAuditStore.from(mongoDBExternalSystem);
-//    }
+    @Bean
+    public MongoDBSyncTargetSystem mongoDBSyncTargetSystem(MongoClient mongoClient) {
+        return new MongoDBSyncTargetSystem("mongodb", mongoClient, "quickstart");
+    }
 }

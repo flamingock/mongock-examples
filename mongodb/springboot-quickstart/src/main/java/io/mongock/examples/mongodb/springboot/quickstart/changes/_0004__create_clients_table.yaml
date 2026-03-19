@@ -1,0 +1,27 @@
+id: create-clients-table
+template: sql-template
+targetSystem:
+  id: "sql-target-system"
+apply: |
+  -- Create the main clients table
+  CREATE TABLE IF NOT EXISTS clients (
+      id          SERIAL PRIMARY KEY,
+      name        VARCHAR(255) NOT NULL,
+      email       VARCHAR(255) NOT NULL,
+      country     VARCHAR(100),
+      created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  );
+
+  /* Create a unique index on the email column */
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_clients_email ON clients (email);
+
+  /*
+   * Composite index for queries
+   * filtering by country and sorting by name
+   */
+  CREATE INDEX IF NOT EXISTS idx_clients_country_name
+      ON clients (country, name);
+rollback: |
+  DROP INDEX IF EXISTS idx_clients_country_name;
+  DROP INDEX IF EXISTS idx_clients_email;
+  DROP TABLE IF EXISTS clients;

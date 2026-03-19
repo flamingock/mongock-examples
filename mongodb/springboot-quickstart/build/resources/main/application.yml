@@ -3,8 +3,11 @@ flamingock:
   runnerType: ApplicationRunner
 
 spring:
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/quickstart
   datasource:
-    url: jdbc:mysql://localhost:3306/appdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    url: jdbc:postgresql://localhost:5432/appdb
     username: app
     password: apppass
     hikari:

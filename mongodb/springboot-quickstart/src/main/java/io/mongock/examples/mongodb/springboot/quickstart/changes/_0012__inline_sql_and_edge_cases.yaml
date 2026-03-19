@@ -1,0 +1,24 @@
+id: inline-sql-and-edge-cases
+template: sql-template
+targetSystem:
+  id: "sql-target-system"
+apply: |
+  -- E-string at top level with semicolons and newline escapes
+  INSERT INTO edge_cases (label) VALUES (E'Line1;\nLine2');
+
+  -- String literal containing -- (must NOT be treated as a comment)
+  INSERT INTO edge_cases (label) VALUES ('value -- not a comment; still going');
+
+  -- Consecutive empty statements
+  ;;
+
+  -- Parenthesized subquery with semicolons inside string values
+  INSERT INTO edge_cases (label)
+  SELECT 'found; ' || name
+  FROM clients
+  WHERE name IN (SELECT name FROM clients WHERE country = 'US')
+  LIMIT 1;
+rollback: |
+  DELETE FROM edge_cases WHERE label LIKE E'Line1%';
+  DELETE FROM edge_cases WHERE label LIKE 'value --%';
+  DELETE FROM edge_cases WHERE label LIKE 'found;%';

@@ -5,13 +5,323 @@
       "type" : "DEFAULT",
       "sourcesPackage" : "io.mongock.examples.mongodb.springboot.quickstart.changes",
       "tasks" : [ {
+        "type" : "templatePreviewChange",
+        "id" : "seed-clients",
+        "order" : "0003",
+        "source" : "mongodb-sync-template",
+        "runAlways" : false,
+        "transactionalFlag" : true,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "mongodb"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : false,
+        "fileName" : "_0003__seed_clients.yaml",
+        "profiles" : [ ],
+        "steps" : [ {
+          "apply" : {
+            "type" : "insert",
+            "collection" : "clientCollection",
+            "parameters" : {
+              "documents" : [ {
+                "name" : "Alice Johnson",
+                "email" : "alice@example.com",
+                "country" : "US"
+              }, {
+                "name" : "Bob Smith",
+                "email" : "bob@example.com",
+                "country" : "UK"
+              }, {
+                "name" : "Carlos Garcia",
+                "email" : "carlos@example.com",
+                "country" : "ES"
+              } ]
+            }
+          },
+          "rollback" : {
+            "type" : "delete",
+            "collection" : "clientCollection",
+            "parameters" : {
+              "filter" : { },
+              "multi" : true
+            }
+          }
+        } ],
+        "templateName" : "mongodb-sync-template",
+        "sortable" : true,
+        "standard" : true
+      }, {
+        "type" : "templatePreviewChange",
+        "id" : "complex-do-block-splitstatements-false",
+        "order" : "0010",
+        "source" : "sql-template",
+        "runAlways" : false,
+        "transactionalFlag" : null,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "sql-target-system"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : false,
+        "fileName" : "_0010__complex_do_block_splitstatements_false.yaml",
+        "profiles" : [ ],
+        "configuration" : {
+          "splitStatements" : false
+        },
+        "apply" : "DO $batch$\nDECLARE\n    v_count INTEGER;\n    v_msg   TEXT;\nBEGIN\n    -- Create a table inside a DO block\n    CREATE TABLE IF NOT EXISTS edge_cases (\n        id    SERIAL PRIMARY KEY,\n        label TEXT NOT NULL\n    );\n\n    -- Nested dollar-quote using anonymous tag ($$)\n    v_msg := $$This string contains; semicolons and 'quotes'$$;\n\n    -- Insert rows in a loop with exception handling\n    FOR i IN 1..5 LOOP\n        BEGIN\n            INSERT INTO edge_cases (label)\n            VALUES ('item-' || i::TEXT || E'; special\\nchar');\n        EXCEPTION WHEN unique_violation THEN\n            RAISE NOTICE 'Skipping duplicate for item %', i;\n        END;\n    END LOOP;\n\n    SELECT count(*) INTO v_count FROM edge_cases;\n    RAISE NOTICE 'Inserted % rows; message = %', v_count, v_msg;\nEND;\n$batch$;\n",
+        "templateName" : "sql-template",
+        "sortable" : true,
+        "standard" : true
+      }, {
+        "type" : "templatePreviewChange",
+        "id" : "seed-clients-sql",
+        "order" : "0005",
+        "source" : "sql-template",
+        "runAlways" : false,
+        "transactionalFlag" : null,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "sql-target-system"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : false,
+        "fileName" : "_0005__seed_clients.yaml",
+        "profiles" : [ ],
+        "apply" : "-- Seed client rows; note semicolons and apostrophes inside string literals\nINSERT INTO clients (name, email, country) VALUES ('Alice Johnson', 'alice@example.com', 'US');\nINSERT INTO clients (name, email, country) VALUES ('Bob Smith', 'bob@example.com', 'UK');\nINSERT INTO clients (name, email, country) VALUES ('Carlos Garcia', 'carlos@example.com', 'ES');\n\n-- Name with an apostrophe (doubled-quote escaping)\nINSERT INTO clients (name, email, country) VALUES ('Patrick O''Brien', 'patrick@example.com', 'IE');\n\n-- Name containing a semicolon inside a string literal (must NOT split here)\nINSERT INTO clients (name, email, country) VALUES ('Doe; Jane', 'jane@example.com', 'US');\n",
+        "rollback" : "DELETE FROM clients\nWHERE email IN ('alice@example.com', 'bob@example.com', 'carlos@example.com', 'patrick@example.com', 'jane@example.com');\n",
+        "templateName" : "sql-template",
+        "sortable" : true,
+        "standard" : true
+      }, {
+        "type" : "templatePreviewChange",
+        "id" : "function-with-tagged-dollar-quote",
+        "order" : "0007",
+        "source" : "sql-template",
+        "runAlways" : false,
+        "transactionalFlag" : null,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "sql-target-system"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : false,
+        "fileName" : "_0007__function_with_tagged_dollar_quote.yaml",
+        "profiles" : [ ],
+        "apply" : "-- Function using a custom dollar-quote tag $fn_body$\nCREATE OR REPLACE FUNCTION validate_email(addr TEXT)\nRETURNS BOOLEAN AS $fn_body$\nBEGIN\n    -- E-string with backslash escapes inside dollar-quoted body\n    IF addr IS NULL OR addr = E'' THEN\n        RETURN FALSE;\n    END IF;\n    IF position('@' IN addr) = 0 THEN\n        RETURN FALSE;\n    END IF;\n    RETURN TRUE;\nEND;\n$fn_body$ LANGUAGE plpgsql IMMUTABLE;\n\n-- Verification block using a different dollar-quote tag $test$\nDO $test$\nBEGIN\n    IF NOT validate_email('user@example.com') THEN\n        RAISE EXCEPTION 'validate_email failed for valid address';\n    END IF;\n    IF validate_email('invalid-address') THEN\n        RAISE EXCEPTION 'validate_email passed for invalid address';\n    END IF;\nEND;\n$test$;\n",
+        "rollback" : "DROP FUNCTION IF EXISTS validate_email(TEXT);\n",
+        "templateName" : "sql-template",
+        "sortable" : true,
+        "standard" : true
+      }, {
+        "type" : "templatePreviewChange",
+        "id" : "create-audit-function-dollar-quoted",
+        "order" : "0006",
+        "source" : "sql-template",
+        "runAlways" : false,
+        "transactionalFlag" : null,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "sql-target-system"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : false,
+        "fileName" : "_0006__create_audit_function_dollar_quoted.yaml",
+        "profiles" : [ ],
+        "apply" : "-- Audit log table\nCREATE TABLE IF NOT EXISTS audit_log (\n    id          SERIAL PRIMARY KEY,\n    table_name  VARCHAR(255) NOT NULL,\n    operation   VARCHAR(10) NOT NULL,\n    row_id      INTEGER,\n    changed_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);\n\n-- Trigger function using dollar-quoted body with semicolons inside\nCREATE OR REPLACE FUNCTION log_client_change()\nRETURNS TRIGGER AS $$\nBEGIN\n    IF TG_OP = 'INSERT' THEN\n        INSERT INTO audit_log (table_name, operation, row_id)\n        VALUES (TG_TABLE_NAME, TG_OP, NEW.id);\n        RETURN NEW;\n    ELSIF TG_OP = 'UPDATE' THEN\n        INSERT INTO audit_log (table_name, operation, row_id)\n        VALUES (TG_TABLE_NAME, TG_OP, NEW.id);\n        RETURN NEW;\n    ELSIF TG_OP = 'DELETE' THEN\n        INSERT INTO audit_log (table_name, operation, row_id)\n        VALUES (TG_TABLE_NAME, TG_OP, OLD.id);\n        RETURN OLD;\n    END IF;\n    RETURN NULL;\nEND;\n$$ LANGUAGE plpgsql;\n\n-- Attach trigger to clients table\nCREATE TRIGGER trg_client_audit\n    AFTER INSERT OR UPDATE OR DELETE ON clients\n    FOR EACH ROW\n    EXECUTE FUNCTION log_client_change();\n",
+        "rollback" : "DROP TRIGGER IF EXISTS trg_client_audit ON clients;\nDROP FUNCTION IF EXISTS log_client_change();\nDROP TABLE IF EXISTS audit_log;\n",
+        "templateName" : "sql-template",
+        "sortable" : true,
+        "standard" : true
+      }, {
+        "type" : "templatePreviewChange",
+        "id" : "create-clients-collection",
+        "order" : "0002",
+        "source" : "mongodb-sync-template",
+        "runAlways" : false,
+        "transactionalFlag" : null,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "mongodb"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : false,
+        "fileName" : "_0002__create_clients_collection.yaml",
+        "profiles" : [ ],
+        "steps" : [ {
+          "apply" : {
+            "type" : "createCollection",
+            "collection" : "clientCollection"
+          },
+          "rollback" : {
+            "type" : "dropCollection",
+            "collection" : "clientCollection"
+          }
+        }, {
+          "apply" : {
+            "type" : "createIndex",
+            "collection" : "clientCollection",
+            "parameters" : {
+              "keys" : {
+                "email" : 1
+              },
+              "options" : {
+                "name" : "idx_email",
+                "unique" : true
+              }
+            }
+          },
+          "rollback" : {
+            "type" : "dropIndex",
+            "collection" : "clientCollection",
+            "parameters" : {
+              "indexName" : "idx_email"
+            }
+          }
+        } ],
+        "templateName" : "mongodb-sync-template",
+        "sortable" : true,
+        "standard" : true
+      }, {
+        "type" : "templatePreviewChange",
+        "id" : "inline-sql-and-edge-cases",
+        "order" : "0012",
+        "source" : "sql-template",
+        "runAlways" : false,
+        "transactionalFlag" : null,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "sql-target-system"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : false,
+        "fileName" : "_0012__inline_sql_and_edge_cases.yaml",
+        "profiles" : [ ],
+        "apply" : "-- E-string at top level with semicolons and newline escapes\nINSERT INTO edge_cases (label) VALUES (E'Line1;\\nLine2');\n\n-- String literal containing -- (must NOT be treated as a comment)\nINSERT INTO edge_cases (label) VALUES ('value -- not a comment; still going');\n\n-- Consecutive empty statements\n;;\n\n-- Parenthesized subquery with semicolons inside string values\nINSERT INTO edge_cases (label)\nSELECT 'found; ' || name\nFROM clients\nWHERE name IN (SELECT name FROM clients WHERE country = 'US')\nLIMIT 1;\n",
+        "rollback" : "DELETE FROM edge_cases WHERE label LIKE E'Line1%';\nDELETE FROM edge_cases WHERE label LIKE 'value --%';\nDELETE FROM edge_cases WHERE label LIKE 'found;%';\n",
+        "templateName" : "sql-template",
+        "sortable" : true,
+        "standard" : true
+      }, {
+        "type" : "templatePreviewChange",
+        "id" : "jsonb-and-operators",
+        "order" : "0008",
+        "source" : "sql-template",
+        "runAlways" : false,
+        "transactionalFlag" : null,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "sql-target-system"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : false,
+        "fileName" : "_0008__jsonb_and_operators.yaml",
+        "profiles" : [ ],
+        "apply" : "-- Add JSONB column to clients\nALTER TABLE clients ADD COLUMN IF NOT EXISTS metadata JSONB DEFAULT '{}';\n\n-- Update with JSON data containing semicolons in values\nUPDATE clients\nSET metadata = '{\"tags\": [\"vip\", \"early;adopter\"], \"notes\": \"prefers email; not phone\"}'::jsonb\nWHERE email = 'alice@example.com';\n\nUPDATE clients\nSET metadata = '{\"tags\": [\"standard\"], \"notes\": \"no special notes\"}'::jsonb\nWHERE email = 'bob@example.com';\n\n-- Expression index using ->> operator (must not confuse with comment)\nCREATE INDEX IF NOT EXISTS idx_clients_metadata_notes\n    ON clients ((metadata ->> 'notes'));\n\n-- DO block exercising JSON operators -> and ->>\nDO $$\nDECLARE\n    v_tags JSONB;\n    v_note TEXT;\nBEGIN\n    SELECT metadata -> 'tags', metadata ->> 'notes'\n    INTO v_tags, v_note\n    FROM clients\n    WHERE email = 'alice@example.com';\n\n    IF v_tags IS NULL THEN\n        RAISE NOTICE 'No tags found';\n    END IF;\nEND;\n$$;\n",
+        "rollback" : "DROP INDEX IF EXISTS idx_clients_metadata_notes;\nALTER TABLE clients DROP COLUMN IF EXISTS metadata;\n",
+        "templateName" : "sql-template",
+        "sortable" : true,
+        "standard" : true
+      }, {
+        "type" : "templatePreviewChange",
+        "id" : "non-transactional-enum-extension",
+        "order" : "0011",
+        "source" : "sql-template",
+        "runAlways" : false,
+        "transactionalFlag" : false,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "sql-target-system"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : false,
+        "fileName" : "_0011__non_transactional_enum_extension.yaml",
+        "profiles" : [ ],
+        "apply" : "-- ALTER TYPE ADD VALUE cannot run inside a transaction\nALTER TYPE client_status ADD VALUE IF NOT EXISTS 'pending';\n\n-- Table with double-quoted identifiers containing semicolons and hyphens\nCREATE TABLE IF NOT EXISTS \"client;notes\" (\n    id          SERIAL PRIMARY KEY,\n    client_id   INTEGER REFERENCES clients(id),\n    \"note;text\" TEXT NOT NULL,\n    \"created-at\" TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);\n\nCREATE INDEX IF NOT EXISTS \"idx_client;notes_client\"\n    ON \"client;notes\" (client_id);\n",
+        "templateName" : "sql-template",
+        "sortable" : true,
+        "standard" : true
+      }, {
+        "type" : "templatePreviewChange",
+        "id" : "nested-comments-and-whitespace",
+        "order" : "0009",
+        "source" : "sql-template",
+        "runAlways" : false,
+        "transactionalFlag" : null,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "sql-target-system"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : false,
+        "fileName" : "_0009__nested_comments_and_whitespace.yaml",
+        "profiles" : [ ],
+        "apply" : "/* Outer comment\n   /* Nested level 1\n      /* Nested level 2 — this tests the parser's nesting depth */\n   end of level 1 */\nend of outer */\nCREATE TYPE client_status AS ENUM ('active', 'inactive', 'suspended');\n\n;\n\n-- Comment-only line between statements\n\n;\n\nALTER TABLE clients ADD COLUMN IF NOT EXISTS status client_status DEFAULT 'active';\n",
+        "rollback" : "ALTER TABLE clients DROP COLUMN IF EXISTS status;\nDROP TYPE IF EXISTS client_status;\n",
+        "templateName" : "sql-template",
+        "sortable" : true,
+        "standard" : true
+      }, {
+        "type" : "templatePreviewChange",
+        "id" : "create-clients-table",
+        "order" : "0004",
+        "source" : "sql-template",
+        "runAlways" : false,
+        "transactionalFlag" : null,
+        "system" : false,
+        "targetSystem" : {
+          "id" : "sql-target-system"
+        },
+        "recovery" : {
+          "strategy" : "MANUAL_INTERVENTION",
+          "alwaysRetry" : false
+        },
+        "legacy" : false,
+        "fileName" : "_0004__create_clients_table.yaml",
+        "profiles" : [ ],
+        "apply" : "-- Create the main clients table\nCREATE TABLE IF NOT EXISTS clients (\n    id          SERIAL PRIMARY KEY,\n    name        VARCHAR(255) NOT NULL,\n    email       VARCHAR(255) NOT NULL,\n    country     VARCHAR(100),\n    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);\n\n/* Create a unique index on the email column */\nCREATE UNIQUE INDEX IF NOT EXISTS idx_clients_email ON clients (email);\n\n/*\n * Composite index for queries\n * filtering by country and sorting by name\n */\nCREATE INDEX IF NOT EXISTS idx_clients_country_name\n    ON clients (country, name);\n",
+        "rollback" : "DROP INDEX IF EXISTS idx_clients_country_name;\nDROP INDEX IF EXISTS idx_clients_email;\nDROP TABLE IF EXISTS clients;\n",
+        "templateName" : "sql-template",
+        "sortable" : true,
+        "standard" : true
+      }, {
         "type" : "codePreviewChange",
         "id" : "longEmptyChange",
         "order" : "0001",
         "author" : "antonio",
         "source" : "io.mongock.examples.mongodb.springboot.quickstart.changes._0001__LongEmptyChange",
         "runAlways" : false,
-        "transactional" : true,
+        "transactionalFlag" : true,
         "system" : false,
         "targetSystem" : {
           "id" : "sql-target-system"
@@ -32,10 +342,11 @@
           "name" : "rollback",
           "parameterTypes" : [ ]
         },
-        "standard" : true,
-        "sortable" : true
+        "sortable" : true,
+        "standard" : true
       } ]
     } ]
   },
+  "properties" : { },
   "pipelineFile" : ""
 }

@@ -1,0 +1,40 @@
+id: jsonb-and-operators
+template: sql-template
+targetSystem:
+  id: "sql-target-system"
+apply: |
+  -- Add JSONB column to clients
+  ALTER TABLE clients ADD COLUMN IF NOT EXISTS metadata JSONB DEFAULT '{}';
+
+  -- Update with JSON data containing semicolons in values
+  UPDATE clients
+  SET metadata = '{"tags": ["vip", "early;adopter"], "notes": "prefers email; not phone"}'::jsonb
+  WHERE email = 'alice@example.com';
+
+  UPDATE clients
+  SET metadata = '{"tags": ["standard"], "notes": "no special notes"}'::jsonb
+  WHERE email = 'bob@example.com';
+
+  -- Expression index using ->> operator (must not confuse with comment)
+  CREATE INDEX IF NOT EXISTS idx_clients_metadata_notes
+      ON clients ((metadata ->> 'notes'));
+
+  -- DO block exercising JSON operators -> and ->>
+  DO $$
+  DECLARE
+      v_tags JSONB;
+      v_note TEXT;
+  BEGIN
+      SELECT metadata -> 'tags', metadata ->> 'notes'
+      INTO v_tags, v_note
+      FROM clients
+      WHERE email = 'alice@example.com';
+
+      IF v_tags IS NULL THEN
+          RAISE NOTICE 'No tags found';
+      END IF;
+  END;
+  $$;
+rollback: |
+  DROP INDEX IF EXISTS idx_clients_metadata_notes;
+  ALTER TABLE clients DROP COLUMN IF EXISTS metadata;

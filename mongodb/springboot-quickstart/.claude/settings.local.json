@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xargs cat:*)",
+      "Bash(./gradlew publishToMavenLocal:*)",
+      "Bash(./gradlew build:*)",
+      "Bash(./gradlew dependencies:*)",
+      "Bash(docker run:*)",
+      "WebFetch(domain:docs.flamingock.io)",
+      "Bash(find:*)",
+      "Bash(grep:*)",
+      "Bash(scutil:*)",
+      "Bash(networksetup:*)",
+      "Bash(sudo networksetup:*)"
+    ]
+  }
+}

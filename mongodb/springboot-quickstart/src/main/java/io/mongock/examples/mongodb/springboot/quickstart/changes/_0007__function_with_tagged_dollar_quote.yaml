@@ -1,0 +1,33 @@
+id: function-with-tagged-dollar-quote
+template: sql-template
+targetSystem:
+  id: "sql-target-system"
+apply: |
+  -- Function using a custom dollar-quote tag $fn_body$
+  CREATE OR REPLACE FUNCTION validate_email(addr TEXT)
+  RETURNS BOOLEAN AS $fn_body$
+  BEGIN
+      -- E-string with backslash escapes inside dollar-quoted body
+      IF addr IS NULL OR addr = E'' THEN
+          RETURN FALSE;
+      END IF;
+      IF position('@' IN addr) = 0 THEN
+          RETURN FALSE;
+      END IF;
+      RETURN TRUE;
+  END;
+  $fn_body$ LANGUAGE plpgsql IMMUTABLE;
+
+  -- Verification block using a different dollar-quote tag $test$
+  DO $test$
+  BEGIN
+      IF NOT validate_email('user@example.com') THEN
+          RAISE EXCEPTION 'validate_email failed for valid address';
+      END IF;
+      IF validate_email('invalid-address') THEN
+          RAISE EXCEPTION 'validate_email passed for invalid address';
+      END IF;
+  END;
+  $test$;
+rollback: |
+  DROP FUNCTION IF EXISTS validate_email(TEXT);

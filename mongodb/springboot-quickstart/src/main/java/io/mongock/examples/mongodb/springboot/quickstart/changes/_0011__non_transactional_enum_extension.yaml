@@ -1,0 +1,19 @@
+id: non-transactional-enum-extension
+transactional: false
+template: sql-template
+targetSystem:
+  id: "sql-target-system"
+apply: |
+  -- ALTER TYPE ADD VALUE cannot run inside a transaction
+  ALTER TYPE client_status ADD VALUE IF NOT EXISTS 'pending';
+
+  -- Table with double-quoted identifiers containing semicolons and hyphens
+  CREATE TABLE IF NOT EXISTS "client;notes" (
+      id          SERIAL PRIMARY KEY,
+      client_id   INTEGER REFERENCES clients(id),
+      "note;text" TEXT NOT NULL,
+      "created-at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE INDEX IF NOT EXISTS "idx_client;notes_client"
+      ON "client;notes" (client_id);

@@ -1,0 +1,26 @@
+id: seed-clients
+transactional: true
+template: mongodb-sync-template
+targetSystem:
+  id: "mongodb"
+steps:
+  - apply:
+      type: insert
+      collection: clientCollection
+      parameters:
+        documents:
+          - name: "Alice Johnson"
+            email: "alice@example.com"
+            country: "US"
+          - name: "Bob Smith"
+            email: "bob@example.com"
+            country: "UK"
+          - name: "Carlos Garcia"
+            email: "carlos@example.com"
+            country: "ES"
+    rollback:
+      type: delete
+      collection: clientCollection
+      parameters:
+        filter: {}
+        multi: true

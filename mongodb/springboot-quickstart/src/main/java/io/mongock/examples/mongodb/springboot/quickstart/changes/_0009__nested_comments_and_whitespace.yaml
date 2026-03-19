@@ -1,0 +1,22 @@
+id: nested-comments-and-whitespace
+template: sql-template
+targetSystem:
+  id: "sql-target-system"
+apply: |
+  /* Outer comment
+     /* Nested level 1
+        /* Nested level 2 — this tests the parser's nesting depth */
+     end of level 1 */
+  end of outer */
+  CREATE TYPE client_status AS ENUM ('active', 'inactive', 'suspended');
+
+  ;
+
+  -- Comment-only line between statements
+
+  ;
+
+  ALTER TABLE clients ADD COLUMN IF NOT EXISTS status client_status DEFAULT 'active';
+rollback: |
+  ALTER TABLE clients DROP COLUMN IF EXISTS status;
+  DROP TYPE IF EXISTS client_status;
