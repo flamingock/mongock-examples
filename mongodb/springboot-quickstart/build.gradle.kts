@@ -1,11 +1,9 @@
-import io.flamingock.gradle.FlamingockTemplate.SQL
-import io.flamingock.gradle.FlamingockTemplate.MONGODB
 
 plugins {
     java
     id("org.springframework.boot") version "2.7.18"
     id("io.spring.dependency-management") version "1.0.15.RELEASE"
-    id("io.flamingock") version "1.2.0-beta.1"
+    id("io.flamingock") version "1.2.0-beta.7"
 }
 
 group = "io.flamingock.examples"
@@ -19,7 +17,8 @@ java {
 flamingock {
     community()
     springboot()
-    templates(SQL, MONGODB)
+    mongodb()
+    sql()
 }
 
 repositories {
@@ -34,11 +33,6 @@ dependencies {
 
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
     runtimeOnly("org.postgresql:postgresql")
-
-    // MongoDB target system + template
-    implementation("io.flamingock:mongodb-sync-target-system")
-    implementation("io.flamingock:flamingock-java-template-mongodb:1.0.0-SNAPSHOT")
-    implementation("io.flamingock:flamingock-java-template-sql:1.0.0-SNAPSHOT")
 
     // Testing
     testImplementation("org.springframework.boot:spring-boot-starter-test")
